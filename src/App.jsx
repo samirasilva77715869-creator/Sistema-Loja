@@ -4754,18 +4754,12 @@ function StorefrontView({
                   disabled={enviandoPedido}
                   className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm"
                 >
-                  {enviandoPedido ? 'Enviando Pedido...' : 'Enviar Pedido'}
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
-   <AssistenteIA />
+                        </form>
+      <AssistenteIA />
     </div>
   );
-}
-
+            }
+            
 // ============================================================================
 // 20. NOTIFICAÇÕES TOAST
 // ============================================================================
