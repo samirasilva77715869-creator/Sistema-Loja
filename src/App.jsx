@@ -4753,8 +4753,10 @@ function StorefrontView({
                   type="submit"
                   disabled={enviandoPedido}
                   className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm"
-                >
-                        </form>
+                >            {enviandoPedido ? 'Enviando Pedido...' : 'Enviar Pedido'}
+          </button>
+        </form>
+            
       <AssistenteIA />
     </div>
   );
