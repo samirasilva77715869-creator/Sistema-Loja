@@ -4747,14 +4747,17 @@ function StorefrontView({
                   <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
                     <strong>Chave PIX da Loja:</strong> <span className="font-mono">{storeConfig.chavePix}</span>
                   </div>
-                )}                    <button
-            type="submit"
-            disabled={enviandoPedido}
-            className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm"
-          >
-            {enviandoPedido ? 'Enviando Pedido...' : 'Enviar Pedido'}
-          </button>
-        </form>
+                )} {React.createElement(
+  'button',
+  {
+    type: 'submit',
+    disabled: enviandoPedido,
+    className: 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm'
+  },
+  enviandoPedido ? 'Processando...' : 'Finalizar Pedido'
+)}
+</form>
+            
         <AssistenteIA />
       </div>
         
