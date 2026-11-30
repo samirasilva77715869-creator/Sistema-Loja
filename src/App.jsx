@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import AssistenteIA from './components/AssistenteIA';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
@@ -4760,6 +4761,7 @@ function StorefrontView({
           </div>
         </div>
       )}
+   <AssistenteIA />
     </div>
   );
 }
