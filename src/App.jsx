@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import AssistenteIA from './components/AssistenteIA';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
@@ -692,9 +691,8 @@ function ErpPdvSystem() {
     { id: 'pdv', label: 'Frente de Caixa (PDV)', icon: ShoppingCart, adminOnly: false },
     { id: 'produtos', label: 'Produtos e Estoque', icon: Package, adminOnly: false },
     { id: 'financeiro', label: 'Controle Financeiro', icon: DollarSign, adminOnly: false },
-    { id: 'contabilidade', label: 'Contabilidade', icon: DollarSign, adminOnly: false },
-    
-    { id: 'pedidos_online',
+    {
+      id: 'pedidos_online',
       label: 'Pedidos Online',
       icon: ShoppingBag,
       adminOnly: false,
@@ -888,14 +886,7 @@ function ErpPdvSystem() {
             registrarAuditoria={registrarAuditoria}
             onDbError={handleDbError}
           />
-        )} 
-        {activeTab === 'contabilidade' && (
-  <ContabilidadeView
-    movimentacoesCaixa={movimentacoesCaixa}
-    caixas={caixas}
-  />
-)}
-        
+        )}
 
         {activeTab === 'pedidos_online' && (
           <PedidosOnlineAdminView
@@ -2349,14 +2340,14 @@ function ProdutosEstoqueView({
               .trim()
               .slice(0, 3)
               .toUpperCase()}-${tam}-${cor.slice(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-                const codBarrasVar = barcodeLimpo;
+            const codBarrasVar = countVars === 0 ? barcodeLimpo : generateEAN13();
             await addDoc(getPublicCol('variacoes'), {
               produtoId: prodRef.id,
               produtoNome: nome.trim(),
               tamanho: tam,
               cor,
               sku: skuGerado,
-              codigoBarras: barcodeLimpo,
+              codigoBarras: codBarrasVar,
               precoVenda: vendaNum,
               precoCusto: custoNum,
               estoque: qtdIni,
@@ -4747,24 +4738,24 @@ function StorefrontView({
                   <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
                     <strong>Chave PIX da Loja:</strong> <span className="font-mono">{storeConfig.chavePix}</span>
                   </div>
-                )} {React.createElement(
-  'button',
-  {
-    type: 'submit',
-    disabled: enviandoPedido,
-    className: 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm'
-  },
-  enviandoPedido ? 'Processando...' : 'Finalizar Pedido'
-)}
-</form>
-            
-        <AssistenteIA />
-      </div>
-        
-    );
-        
-            }
-            
+                )}
+
+                <button
+                  type="submit"
+                  disabled={enviandoPedido}
+                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm"
+                >
+                  {enviandoPedido ? 'Enviando Pedido...' : 'Enviar Pedido'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ============================================================================
 // 20. NOTIFICAÇÕES TOAST
 // ============================================================================
