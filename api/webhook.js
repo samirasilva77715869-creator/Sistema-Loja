@@ -1,30 +1,55 @@
 export default async function handler(req, res) {
-    if (req.method !== 'POST') {
-          return res.status(200).send('OK');
-    }
+  if (req.method !== 'POST') {
+    return res.status(200).json({ ok: true, mensagem: 'Webhook ativo' });
+  }
 
   try {
-        const paymentId = req.body?.data?.id || req.query?.['data.id'] || req.query?.id;
-        const topic = req.body?.type || req.query?.topic;
+    const body = req.body || {};
+    const query = req.query || {};
 
-      if (paymentId && (topic === 'payment' || !topic)) {
-              const mpResponse = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
-                        headers: {
-                                    'Authorization': `Bearer ${process.env.MP_ACCESS_TOKEN}`
-                        }
-              });
+    const topic = body.type || query.type || query.topic || '';
+    const paymentId =
+      body?.data?.id ||
+      query['data.id'] ||
+      (topic === 'payment' ? body.id || query.id : null);
 
-          const payment = await mpResponse.json();
+    if (!paymentId) {
+      return res.status(200).json({ ok: true, ignorado: 'Sem paymentId' });
+    }
 
-          if (payment.status === 'approved') {
-                    const pedidoId = payment.external_reference;
-                    // Aqui atualiza o estado do pedido (pedidoId) para "Pago" na sua base de dados
-                console.log('Pagamento aprovado para o pedido:', pedidoId);
-          }
+    const resposta = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${process.env.MERCADOPAGO_ACCESS_TOKEN}`
       }
+    });
 
-      return res.status(200).json({ received: true });
-  } catch (error) {
-        return res.status(500).json({ error: 'Erro no processamento do webhook' });
+    const pagamento = await resposta.json();
+
+    if (!resposta.ok) {
+      return res.status(200).json({
+        ok: false,
+        statusConsulta: resposta.status,
+        erro: pagamento?.message || 'Falha ao consultar pagamento'
+      });
+    }
+
+    const status = pagamento.status;
+    const aprovado = status === 'approved';
+
+    return res.status(200).json({
+      ok: true,
+      paymentId: pagamento.id,
+      status,
+      aprovado,
+      valor: pagamento.transaction_amount,
+      formaPagamento: pagamento.payment_method_id,
+      referenciaExterna: pagamento.external_reference || null
+    });
+  } catch (erro) {
+    return res.status(200).json({
+      ok: false,
+      erro: erro.message || 'Erro interno no webhook'
+    });
   }
 }
