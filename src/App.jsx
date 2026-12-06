@@ -1589,13 +1589,43 @@ function PdvView({
   const totalVenda = Math.max(0, subtotalCarrinho - descontoVal);
   const recebidoVal = safeNum(valorRecebido);
   const trocoVal = formaPagamento === 'Dinheiro' ? Math.max(0, recebidoVal - totalVenda) : 0;
+async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedidoId }) {
+  const resposta = await fetch('/api/criar-pagamento', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      titulo,
+      preco: Number(preco),
+      quantidade: Number(quantidade) || 1,
+      pedidoId
+    })
+  });
 
+  const dados = await resposta.json();
+
+  if (!resposta.ok || !dados.init_point) {
+    throw new Error(dados?.error || 'Não foi possível gerar o link do Mercado Pago.');
+  }
+
+  window.location.href = dados.init_point;
+}
+  
   const handleFinalizarVenda = async (e) => {
     e.preventDefault();
     if (!caixaAberto) {
       showToast('Abra o Caixa antes de registrar uma venda!', 'error');
       return;
     }
+    if (formaPagamento === 'Mercado Pago') {
+  await iniciarCheckoutMercadoPago({
+    titulo: 'Pedido Atelier Pimenta Rosa',
+    preco: totalVenda,
+    quantidade: 1,
+    pedidoId: Date.now()
+  });
+  return;
+    }
+    
     if (safeArr(cart).length === 0) {
       showToast('Adicione ao menos um item ao carrinho.', 'error');
       return;
