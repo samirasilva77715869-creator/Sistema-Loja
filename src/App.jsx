@@ -4776,10 +4776,11 @@ function StorefrontView({
                     type="text"
                     required
                               value={clienteNome}
+          onChange={(e) => setClienteNome(e.target.value)}
+          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
         />
-        </label>
-                
-                    type="tel"
+      </label>
+                   <input type="tel"
                     required
                     value={clienteTelefone}
                     onChange={(e) => setClienteTelefone(e.target.value)}
