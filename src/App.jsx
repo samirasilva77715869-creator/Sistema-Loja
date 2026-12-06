@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import IntegracaoShopee from './componentes/IntegracaoShopee';
+import IntegracaoShopee from './components/IntegracaoShopee';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
