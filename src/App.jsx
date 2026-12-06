@@ -4775,9 +4775,10 @@ function StorefrontView({
                   <input
                     type="text"
                     required
-                    value={clienteNome}
-                            
-                  <input
+                              value={clienteNome}
+        />
+        </label>
+                
                     type="tel"
                     required
                     value={clienteTelefone}
