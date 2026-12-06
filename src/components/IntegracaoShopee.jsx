@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 export default function IntegracaoShopee() {
   const [partnerId, setPartnerId] = useState('');
@@ -6,9 +6,26 @@ export default function IntegracaoShopee() {
   const [pedidosCsv, setPedidosCsv] = useState('');
   const [aviso, setAviso] = useState('');
 
+  useEffect(() => {
+    const idSalvo = localStorage.getItem('shopee_partner_id') || '';
+    const keySalva = localStorage.getItem('shopee_partner_key') || '';
+    setPartnerId(idSalvo);
+    setPartnerKey(keySalva);
+  }, []);
+
   function guardarCredenciais(evento) {
     evento.preventDefault();
-    setAviso('Credenciais guardadas localmente nesta sessao para teste.');
+    localStorage.setItem('shopee_partner_id', partnerId.trim());
+    localStorage.setItem('shopee_partner_key', partnerKey.trim());
+    setAviso('Credenciais salvas com sucesso neste navegador.');
+  }
+
+  function limparCredenciais() {
+    localStorage.removeItem('shopee_partner_id');
+    localStorage.removeItem('shopee_partner_key');
+    setPartnerId('');
+    setPartnerKey('');
+    setAviso('Credenciais removidas deste navegador.');
   }
 
   function processarCsv() {
@@ -16,13 +33,13 @@ export default function IntegracaoShopee() {
       .split('\n')
       .map((linha) => linha.trim())
       .filter(Boolean);
-    setAviso(`Linhas detetadas na importacao: ${linhas.length}.`);
+    setAviso(`Linhas detectadas na importação: ${linhas.length}.`);
   }
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
       <div>
-        <h3 className="text-base font-bold text-slate-800">Integracao Shopee</h3>
+        <h3 className="text-base font-bold text-slate-800">Integração Shopee</h3>
         <p className="text-xs text-slate-500">
           Configure os dados da API ou cole linhas de pedidos exportados da Shopee.
         </p>
@@ -43,12 +60,19 @@ export default function IntegracaoShopee() {
           placeholder="Partner Key"
           className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
         />
-        <div className="md:col-span-2">
+        <div className="md:col-span-2 flex flex-wrap gap-2">
           <button
             type="submit"
             className="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-medium"
           >
             Salvar credenciais
+          </button>
+          <button
+            type="button"
+            onClick={limparCredenciais}
+            className="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 text-sm font-medium"
+          >
+            Limpar
           </button>
         </div>
       </form>
