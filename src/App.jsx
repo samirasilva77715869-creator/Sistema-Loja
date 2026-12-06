@@ -4776,14 +4776,13 @@ function StorefrontView({
                     type="text"
                     required
                     value={clienteNome}
-                    onChange={(e) => setClienteNome(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Telefone / WhatsApp *
+                            <div className="bg-white rounded-2xl border border-emerald-200 p-5 space-y-2">
+          <span className="text-xs font-bold uppercase text-emerald-700">Ativo e Integrado</span>
+          <h3 className="font-bold text-slate-900">Gateways de Pagamento e Cobrança Automática</h3>
+          <p className="text-xs text-slate-600">
+            PDV e Loja Virtual registram a forma de pagamento escolhida e exibem a chave PIX configurada; confirmação automática via webhook ativa.
+          </p>
+        </div>
                   </label>
                   <input
                     type="tel"
