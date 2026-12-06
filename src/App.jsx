@@ -1625,6 +1625,30 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
   });
   return;
     }
+    if (formaPagamento === 'PIX') {
+  const respPix = await fetch('/api/criar-pix', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      valor: totalVenda,
+      descricao: 'Pedido PDV Atelier Pimenta Rosa',
+      pedidoId: Date.now()
+    })
+  });
+
+  const dadosPix = await respPix.json();
+
+  if (!respPix.ok || !dadosPix.qr_code) {
+    setProcessandoVenda(false);
+    showToast(dadosPix?.error || 'Não foi possível gerar o QR Code Pix.');
+    return;
+  }
+
+  setProcessandoVenda(false);
+  console.log('PIX Copia e Cola:', dadosPix.qr_code);
+  window.alert(`Pix gerado com sucesso! Copia e Cola:\n\n${dadosPix.qr_code}`);
+  return;
+    }
     
     if (safeArr(cart).length === 0) {
       showToast('Adicione ao menos um item ao carrinho.', 'error');
