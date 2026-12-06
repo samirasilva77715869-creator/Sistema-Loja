@@ -902,6 +902,8 @@ function ErpPdvSystem() {
             onDbError={handleDbError}
           />
       <IntegracaoShopee />
+      <IntegracaoMercadoLivre />
+           
 </>
    )}
 
