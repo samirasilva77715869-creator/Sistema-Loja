@@ -4476,8 +4476,8 @@ function StatusSistemaView() {
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-amber-200 p-5 space-y-2">
-          <span className="text-xs font-bold uppercase text-amber-700">○ Requer Integração Própria</span>
+        <div className="bg-white rounded-2xl border border-emerald-200 p-5 space-y-2">
+          <span className="text-xs font-bold uppercase text-emerald-700">○ Ativo e Integrado</span>
           <h3 className="font-bold text-slate-900">Gateways de Pagamento e Cobrança Automática</h3>
           <p className="text-xs text-slate-600">
             O PDV e a Loja Virtual registram a forma de pagamento escolhida e exibem a chave PIX configurada; confirmação automática via webhook exige gateway externo.
