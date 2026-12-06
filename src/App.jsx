@@ -1645,10 +1645,24 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
   }
 
   setProcessandoVenda(false);
-  console.log('PIX Copia e Cola:', dadosPix.qr_code);
-  window.alert(`Pix gerado com sucesso! Copia e Cola:\n\n${dadosPix.qr_code}`);
+
+    const janelaQr = window.open('', 'QrCodePix', 'width=420,height=520');
+  if (janelaQr) {
+    janelaQr.document.write(`
+      <html>
+        <body style="font-family:sans-serif;text-align:center;padding:20px;">
+          <h3>PIX — Atelier Pimenta Rosa</h3>
+          ${dadosPix.qr_code_base64 ? `<img src="data:image/png;base64,${dadosPix.qr_code_base64}" style="width:240px;height:240px;" />` : ''}
+          <p style="font-size:12px;word-break:break-all;background:#f4f4f5;padding:10px;border-radius:8px;">${dadosPix.qr_code}</p>
+        </body>
+      </html>
+    `);
+  } else {
+    window.alert(`Pix Copia e Cola:\n\n${dadosPix.qr_code}`);
+  }
   return;
     }
+    
     
     if (safeArr(cart).length === 0) {
       showToast('Adicione ao menos um item ao carrinho.', 'error');
