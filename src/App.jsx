@@ -889,7 +889,8 @@ function ErpPdvSystem() {
         )}
 
         {activeTab === 'pedidos_online' && (
-          <PedidosOnlineAdminView
+         <>
+        <PedidosOnlineAdminView
             pedidosOnline={pedidosOnline}
             variacoes={variacoes}
             currentOperator={currentOperator}
@@ -898,7 +899,9 @@ function ErpPdvSystem() {
             triggerThermalPrint={triggerThermalPrint}
             onDbError={handleDbError}
           />
-        )}
+      <IntegracaoShopee />
+</>
+   )}
 
         {activeTab === 'usuarios' && isAdmin && (
           <UsuariosView
