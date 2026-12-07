@@ -4771,15 +4771,14 @@ function StorefrontView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Seu Nome *</label>
-                  <input
-                    type="text"
-                    required
-                              value={clienteNome}
+                          <label className="block text-xs font-semibold text-slate-600 mb-1">Seu Nome *</label>
+        <input
+          type="text"
+          required
+          value={clienteNome}
           onChange={(e) => setClienteNome(e.target.value)}
           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
         />
-      </label>
                    <input type="tel"
                     required
                     value={clienteTelefone}
