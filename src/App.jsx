@@ -1782,8 +1782,7 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
   setValorRecebido('');
   setClienteNome('');
   setClienteDoc('');
-
-  if (storeConfig.impressaoAutomatica) {
+    if (storeConfig.impressaoAutomatica) {
     triggerThermalPrint(vendaCompleta);
   }
 };
@@ -1795,11 +1794,10 @@ try {
 } finally {
   setProcessandoVenda(false);
 }
-      
-  };
 
-  const handleDevolverVenda = async (venda) => {
-    if (!venda || venda.status === 'Devolvida' || venda.status === 'Cancelada') return;
+const handleDevolverVenda = async (venda) => {
+  if (!venda || venda.status === 'Devolvida' || venda.status === 'Cancelada') return;
+  
     try {
       for (const item of safeArr(venda.itens)) {
         if (!item.variacaoId) continue;
