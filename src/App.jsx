@@ -1644,23 +1644,48 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
     return;
   }
 
-  setProcessandoVenda(false);
+            const janelaQr = window.open('', 'QrCodePix', 'width=420,height=520');
+          if (janelaQr) {
+            janelaQr.document.write(`
+              <html>
+              <body style="font-family:sans-serif;text-align:center;padding:20px;">
+                <h3>PIX - Atelier Pimenta Rosa</h3>
+                ${dadosPix.qr_code_base64 ? `<img src="data:image/png;base64,${dadosPix.qr_code_base64}" style="max-width:260px;height:auto;" />` : ''}
+                <p style="font-size:12px;word-break:break-all;background:#f4f4f4;padding:10px;border-radius:8px;">${dadosPix.qr_code || ''}</p>
+              </body>
+              </html>`);
+          } else {
+            window.alert(`Pix Copia e Cola:\n\n${dadosPix.qr_code}`);
+          }
 
-    const janelaQr = window.open('', 'QrCodePix', 'width=420,height=520');
-  if (janelaQr) {
-    janelaQr.document.write(`
-      <html>
-        <body style="font-family:sans-serif;text-align:center;padding:20px;">
-          <h3>PIX — Atelier Pimenta Rosa</h3>
-          ${dadosPix.qr_code_base64 ? `<img src="data:image/png;base64,${dadosPix.qr_code_base64}" style="width:240px;height:240px;" />` : ''}
-          <p style="font-size:12px;word-break:break-all;background:#f4f4f5;padding:10px;border-radius:8px;">${dadosPix.qr_code}</p>
-        </body>
-      </html>
-    `);
-  } else {
-    window.alert(`Pix Copia e Cola:\n\n${dadosPix.qr_code}`);
-  }
-  return;
+          const pixId = dadosPix.id || dadosPix.data?.id;
+          if (pixId) {
+            const checarPagamento = setInterval(async () => {
+              try {
+                const resp = await fetch(`/api/consultar-pix?id=${encodeURIComponent(pixId)}`);
+                const statusData = await resp.json();
+
+                if (statusData.paid || statusData.status === 'approved') {
+                  clearInterval(checarPagamento);
+                  if (janelaQr && !janelaQr.closed) {
+                    janelaQr.close();
+                  }
+                  setProcessandoVenda(false);
+                  showToast('Pagamento Pix aprovado! Venda finalizada.', 'success');
+                }
+              } catch (e) {
+                // tenta novamente em 3 segundos
+              }
+            }, 3000);
+          } else {
+            setProcessandoVenda(false);
+          }
+
+          return;
+    }
+    
+    }
+    
     }
     
     
