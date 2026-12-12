@@ -13,43 +13,31 @@ export default async function handler(req, res) {
   }
 
   try {
-    const {
-      amount,
-      paymentType = "credit_card",
-      installments = 1,
-      description = "Venda PDV",
-    } = req.body || {};
+    const bodyData = req.body || {};
+    const rawAmount = bodyData.amount ?? bodyData.transaction_amount ?? bodyData.valor;
+    const numericAmount = Number(String(rawAmount ?? "").replace(",", "."));
 
-    const numericAmount = Number(String(amount ?? "").replace(",", "."));
     if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
       return res.status(400).json({ error: "Valor da venda inválido" });
     }
 
-    const tipoNormalizado = String(paymentType).toLowerCase();
-    let mpPaymentType = "credit_card";
-    if (
-      tipoNormalizado.includes("debit") ||
-      tipoNormalizado.includes("debito") ||
-      tipoNormalizado.includes("débito")
-    ) {
-      mpPaymentType = "debit_card";
-    } else if (tipoNormalizado.includes("pix") || tipoNormalizado.includes("qr")) {
-      mpPaymentType = "qr";
-    }
+    const rawType = String(
+      bodyData.paymentType ?? bodyData.payment_type ?? bodyData.type ?? ""
+    ).toLowerCase();
 
-    const paymentObj = {
-      type: mpPaymentType,
-    };
-
-    if (mpPaymentType === "credit_card") {
-      paymentObj.installments = Number(installments) || 1;
+    const paymentObj = {};
+    if (rawType.includes("debit") || rawType.includes("debito") || rawType.includes("débito")) {
+      paymentObj.type = "debit_card";
+    } else if (rawType.includes("credit") || rawType.includes("credito") || rawType.includes("crédito")) {
+      paymentObj.type = "credit_card";
+      paymentObj.installments = Number(bodyData.installments) || 1;
       paymentObj.installments_cost = "seller";
     }
 
     const body = {
       amount: Math.round(numericAmount * 100),
-      description,
-      payment: paymentObj,
+      description: String(bodyData.description || "Venda PDV"),
+      ...(Object.keys(paymentObj).length > 0 ? { payment: paymentObj } : {}),
       additional_info: {
         external_reference: `pdv-${Date.now()}`,
         print_on_terminal: true,
