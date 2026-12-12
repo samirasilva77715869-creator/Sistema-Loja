@@ -47,7 +47,7 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       return res.status(response.status).json({
-        error: `Mercado Pago recusou no Point: ${data.message || JSON.stringify(data)}`,
+        error: `Mercado Pago recusou na Point: ${data.message || JSON.stringify(data)}`,
         details: data,
       });
     }
@@ -60,7 +60,7 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     return res.status(500).json({
-      error: "Falha interna ao enviar Pix para a Point",
+      error: "Falha interna ao enviar cobrança para a Point",
       details: err.message,
     });
   }
