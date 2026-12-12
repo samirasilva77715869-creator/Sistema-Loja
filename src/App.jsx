@@ -2252,10 +2252,11 @@ const handleDevolverVenda = async (venda) => {
           </div>
         </div>
       )}
-    </div>
-  );
+      );
 }
+
 function BarcodeSvg({ value }) {
+  
   const svgRef = React.useRef(null);
 
   React.useEffect(() => {
