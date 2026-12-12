@@ -6,7 +6,6 @@ export default async function handler(req, res) {
   const accessToken = (process.env.MP_ACCESS_TOKEN || "")
     .trim()
     .replace(/^["']|["']$/g, "");
-  const deviceId = "NEWLAND_N950__N950NCB200473416";
 
   if (!accessToken) {
     return res.status(500).json({ error: "Falta MP_ACCESS_TOKEN na Vercel" });
@@ -22,45 +21,54 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Valor do Pix inválido", received: rawAmount });
     }
 
-    const body = {
-      amount: Math.round(numericAmount * 100),
-      description: String(bodyData.description || bodyData.descricao || "Venda PDV Pix"),
-      additional_info: {
-        external_reference: `pdv-pix-${Date.now()}`,
-        print_on_terminal: true,
-      },
-    };
+    const rawEmail = String(
+      bodyData.payerEmail ?? bodyData.email ?? bodyData.payer?.email ?? ""
+    ).trim();
+    const payerEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)
+      ? rawEmail
+      : "cliente@gmail.com";
 
-    const response = await fetch(
-      `https://api.mercadopago.com/point/integration-api/devices/${deviceId}/payment-intents`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
+    const response = await fetch("https://api.mercadopago.com/v1/payments", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": `pix-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      },
+      body: JSON.stringify({
+        transaction_amount: Number(numericAmount.toFixed(2)),
+        description: String(bodyData.description || bodyData.descricao || "Venda PDV Pix"),
+        payment_method_id: "pix",
+        payer: {
+          email: payerEmail,
         },
-        body: JSON.stringify(body),
-      }
-    );
+      }),
+    });
 
     const data = await response.json();
 
     if (!response.ok) {
       return res.status(response.status).json({
-        error: `Mercado Pago recusou na Point: ${data.message || JSON.stringify(data)}`,
+        error: `Mercado Pago recusou Pix: ${data.message || JSON.stringify(data)}`,
+        cause: data.cause || [],
         details: data,
       });
     }
 
+    const txData = data.point_of_interaction?.transaction_data || {};
+
     return res.status(200).json({
       ok: true,
-      paymentIntentId: data.id,
-      status: data.state,
+      id: data.id,
+      status: data.status,
+      qr_code: txData.qr_code || "",
+      qr_code_base64: txData.qr_code_base64 || "",
+      ticket_url: txData.ticket_url || "",
       data,
     });
   } catch (err) {
     return res.status(500).json({
-      error: "Falha interna ao enviar cobrança para a Point",
+      error: "Falha interna ao gerar Pix",
       details: err.message,
     });
   }
