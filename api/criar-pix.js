@@ -26,7 +26,7 @@ export default async function handler(req, res) {
     ).trim();
     const payerEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)
       ? rawEmail
-      : "cliente@gmail.com";
+      : "pagamento.pdv@gmail.com";
 
     const response = await fetch("https://api.mercadopago.com/v1/payments", {
       method: "POST",
