@@ -1731,64 +1731,71 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
         (acc, i) => acc + safeNum(i.precoCusto) * safeNum(i.quantidade),
         0
       );
-      const lucroEstimado = totalVenda - custoTotal;
-      const agoraIso = new Date().toISOString();
+      const finalizarVendaNoSistema = async (formaPgtoOverride = null) => {
+  const formaPgtoFinal = formaPgtoOverride || formaPagamento;
+  const lucroEstimado = totalVenda - custoTotal;
+  const agoraIso = new Date().toISOString();
 
-      const vendaPayload = {
-        caixaId: caixaAberto.id,
-        usuarioId: currentOperator.id,
-        usuarioNome: currentOperator.nome,
-        clienteNome: clienteNome.trim() || 'Consumidor Final',
-        clienteDoc: clienteDoc.trim(),
-        itens: cart,
-        subtotal: subtotalCarrinho,
-        desconto: descontoVal,
-        total: totalVenda,
-        custoTotal,
-        lucroEstimado,
-        formaPagamento,
-        valorRecebido: formaPagamento === 'Dinheiro' ? recebidoVal : totalVenda,
-        troco: trocoVal,
-        origem: 'PDV',
-        status: 'Concluída',
-        dataHora: agoraIso
-      };
+  const vendaPayload = {
+    caixaId: caixaAberto.id,
+    usuarioId: currentOperator.id,
+    usuarioNome: currentOperator.nome,
+    clienteNome: clienteNome.trim() || 'Consumidor Final',
+    clienteDoc: clienteDoc.trim(),
+    itens: cart,
+    subtotal: subtotalCarrinho,
+    desconto: descontoVal,
+    total: totalVenda,
+    custoTotal,
+    lucroEstimado,
+    formaPagamento: formaPgtoFinal,
+    valorRecebido: formaPgtoFinal === 'Dinheiro' ? recebidoVal : totalVenda,
+    troco: trocoVal,
+    origem: 'PDV',
+    status: 'Concluída',
+    dataHora: agoraIso
+  };
 
-      const vendaDocRef = await addDoc(getPublicCol('vendas'), vendaPayload);
+  const vendaDocRef = await addDoc(getPublicCol('vendas'), vendaPayload);
 
-      await addDoc(getPublicCol('movimentacoes_caixa'), {
-        caixaId: caixaAberto.id,
-        tipo: 'Venda',
-        formaPagamento,
-        valor: totalVenda,
-        observacao: `Venda PDV #${vendaDocRef.id.slice(-6).toUpperCase()} - ${vendaPayload.clienteNome}`,
-        usuarioId: currentOperator.id,
-        usuarioNome: currentOperator.nome,
-        dataHora: agoraIso
-      });
+  await addDoc(getPublicCol('movimentacoes_caixa'), {
+    caixaId: caixaAberto.id,
+    tipo: 'Venda',
+    formaPagamento: formaPgtoFinal,
+    valor: totalVenda,
+    observacao: `Venda PDV #${vendaDocRef.id.slice(-6).toUpperCase()} - ${vendaPayload.clienteNome}`,
+    usuarioId: currentOperator.id,
+    usuarioNome: currentOperator.nome,
+    dataHora: agoraIso
+  });
 
-      await registrarAuditoria(
-        'Venda Finalizada (PDV)',
-        `Venda #${vendaDocRef.id.slice(-6).toUpperCase()} no valor de ${formatBRL(totalVenda)} (${formaPagamento}).`
-      );
+  await registrarAuditoria(
+    `Venda finalizada (${formaPgtoFinal})`,
+    `Venda #${vendaDocRef.id.slice(-6).toUpperCase()} no valor de ${formatBRL(totalVenda)} (${formaPgtoFinal}).`
+  );
 
-      const vendaCompleta = { id: vendaDocRef.id, ...vendaPayload };
-      showToast(`Venda de ${formatBRL(totalVenda)} finalizada com sucesso!`, 'success');
+  const vendaCompleta = { id: vendaDocRef.id, ...vendaPayload };
+  showToast(`Venda de ${formatBRL(totalVenda)} finalizada com sucesso!`, 'success');
 
-      setCart([]);
-      setDesconto(0);
-      setValorRecebido('');
-      setClienteNome('');
-      setClienteDoc('');
+  setCart([]);
+  setDesconto(0);
+  setValorRecebido('');
+  setClienteNome('');
+  setClienteDoc('');
 
-      if (storeConfig.impressaoAutomatica) {
-        triggerThermalPrint(vendaCompleta);
-      }
-    } catch (err) {
-      onDbError('finalização de venda no PDV', err);
-    } finally {
-      setProcessandoVenda(false);
-    }
+  if (storeConfig.impressaoAutomatica) {
+    triggerThermalPrint(vendaCompleta);
+  }
+};
+
+try {
+  await finalizarVendaNoSistema();
+} catch (err) {
+  onDbError('finalização de venda no PDV', err);
+} finally {
+  setProcessandoVenda(false);
+}
+      
   };
 
   const handleDevolverVenda = async (venda) => {
