@@ -1,46 +1,69 @@
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Método não permitido' });
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Método não permitido" });
+  }
+
+  const accessToken = (process.env.MP_ACCESS_TOKEN || "")
+    .trim()
+    .replace(/^["']|["']$/g, "");
+
+  if (!accessToken) {
+    return res.status(500).json({ error: "Falta MP_ACCESS_TOKEN na Vercel" });
   }
 
   try {
-    const { valor, descricao, pedidoId } = req.body;
+    const {
+      amount,
+      description = "Venda PDV Pix",
+      payerEmail = "cliente@loja.com",
+    } = req.body || {};
 
-    const resposta = await fetch('https://api.mercadopago.com/v1/payments', {
-      method: 'POST',
+    const numericAmount = Number(amount);
+    if (!numericAmount || numericAmount <= 0) {
+      return res.status(400).json({ error: "Valor do Pix inválido" });
+    }
+
+    const response = await fetch("https://api.mercadopago.com/v1/payments", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.MERCADOPAGO_ACCESS_TOKEN}`,
-        'X-Idempotency-Key': String(pedidoId || Date.now())
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": `pix-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       },
       body: JSON.stringify({
-        transaction_amount: Number(valor),
-        description: descricao || 'Venda Atelier Pimenta Rosa',
-        payment_method_id: 'pix',
+        transaction_amount: Number(numericAmount.toFixed(2)),
+        description,
+        payment_method_id: "pix",
         payer: {
-          email: 'cliente@atelierpimentarosa.com.br'
-        }
-      })
+          email: payerEmail,
+        },
+      }),
     });
 
-    const dados = await resposta.json();
+    const data = await response.json();
 
-    if (!resposta.ok) {
-      return res.status(resposta.status).json({
-        error: dados?.message || 'Erro ao gerar Pix no Mercado Pago'
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: `Mercado Pago recusou Pix: ${data.message || JSON.stringify(data)}`,
+        details: data,
       });
     }
 
-    const pixInfo = dados?.point_of_interaction?.transaction_data || {};
+    const txData = data.point_of_interaction?.transaction_data || {};
 
     return res.status(200).json({
-      id: dados.id,
-      status: dados.status,
-      qr_code: pixInfo.qr_code,
-      qr_code_base64: pixInfo.qr_code_base64,
-      ticket_url: pixInfo.ticket_url
+      ok: true,
+      id: data.id,
+      status: data.status,
+      qr_code: txData.qr_code || "",
+      qr_code_base64: txData.qr_code_base64 || "",
+      ticket_url: txData.ticket_url || "",
+      data,
     });
-  } catch (erro) {
-    return res.status(500).json({ error: erro.message || 'Erro interno no servidor' });
+  } catch (err) {
+    return res.status(500).json({
+      error: "Falha interna ao gerar Pix",
+      details: err.message,
+    });
   }
 }
