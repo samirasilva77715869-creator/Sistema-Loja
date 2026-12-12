@@ -1675,6 +1675,24 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
 
     setProcessandoVenda(true);
     try {
+      if (formaPagamento === "Cartão de Crédito" || formaPagamento === "Cartão de Débito") {
+          const paymentType = formaPagamento === "Cartão de Débito" ? "debit_card" : "credit_card";
+          const respPoint = await fetch("/api/mp-point", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                        amount: totalVenda,
+                        paymentType,
+                        installments: 1,
+                        description: "Venda PDV"
+                })
+          });
+          const dadosPoint = await respPoint.json();
+          if (!respPoint.ok || !dadosPoint.ok) {
+                throw new Error(dadosPoint.error || "Falha ao enviar para a Point Smart 2");
+          }
+      }
+      
       for (const item of cart) {
         const vAtual = safeArr(variacoes).find((v) => v.id === item.variacaoId);
         const estoqueAtual = vAtual ? safeNum(vAtual.estoque) : 0;
