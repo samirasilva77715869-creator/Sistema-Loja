@@ -2181,13 +2181,19 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
                  disabled={verificandoPagamento}
                  className="w-full mb-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm disabled:opacity-50"
                >
-               {verificandoPagamento
-                     ? 'A verificar pagamento...'
-                     : pagamentoVerificado
-                       ? 'Pagamento confirmado '
-                       : 'Confirmar pagamento e atualizar'}
+              <button
+                  type="button"
+                  onClick={confirmarEAtualizarPagamento}
+                  disabled={verificandoPagamento}
+                  className="w-full mb-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm disabled:opacity-50"
+                >
+                {verificandoPagamento
+                      ? 'A verificar pagamento...'
+                      : pagamentoVerificado
+                        ? 'Pagamento confirmado '
+                        : 'Confirmar pagamento e atualizar'}
+              </button>button>
              </button>
-            </button>
                 type="submit"
                        disabled={processandoVenda || !caixaAberto || safeArr(cart).length === 0 || !pagamentoVerificado}
                 className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
