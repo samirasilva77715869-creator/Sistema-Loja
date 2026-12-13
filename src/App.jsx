@@ -2174,25 +2174,19 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
                   <span className="text-emerald-700">{formatBRL(totalVenda)}</span>
                 </div>
               </div>
-
-             <button
-                 type="button"
-                 onClick={confirmarEAtualizarPagamento}
-                 disabled={verificandoPagamento}
-                 className="w-full mb-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm disabled:opacity-50"
-               >
-              <button
-                  type="button"
-                  onClick={confirmarEAtualizarPagamento}
-                  disabled={verificandoPagamento}
-                  className="w-full mb-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm disabled:opacity-50"
-                >
-                {verificandoPagamento
-                      ? 'A verificar pagamento...'
-                      : pagamentoVerificado
-                        ? 'Pagamento confirmado '
-                        : 'Confirmar pagamento e atualizar'}
-              </button>button>
+<button
+    type="button"
+    onClick={confirmarEAtualizarPagamento}
+    disabled={verificandoPagamento}
+    className="w-full mb-2 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs transition-all disabled:opacity-50"
+  >
+  {verificandoPagamento
+        ? 'Verificando pagamento...'
+        : pagamentoVerificado
+          ? 'Pagamento confirmado'
+          : 'Confirmar pagamento e atualizar'}
+</button>button>
+            </button>
              </button>
                 type="submit"
                        disabled={processandoVenda || !caixaAberto || safeArr(cart).length === 0 || !pagamentoVerificado}
