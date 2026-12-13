@@ -2220,7 +2220,7 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
               >
               <CheckCircle2 className="w-4 h-4" />
               {processandoVenda ? 'Registrando Venda...' : 'Finalizar Venda'}
-            </button>button>
+            </button>
             </button>
           </div>
         </div>
