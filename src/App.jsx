@@ -2175,7 +2175,7 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
                 </div>
               </div>
 <button
-    type="button"
+  ype="button"
     onClick={confirmarEAtualizarPagamento}
     disabled={verificandoPagamento}
     className="w-full mb-2 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs transition-all disabled:opacity-50"
@@ -2186,34 +2186,15 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
           ? 'Pagamento confirmado'
           : 'Confirmar pagamento e atualizar'}
 </button>button>
-            </button>
-             </button>
-                type="submit"
-                       disabled={processandoVenda || !caixaAberto || safeArr(cart).length === 0 || !pagamentoVerificado}
-                className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                {processandoVenda ? 'Registrando Venda...' : 'Finalizar Venda'}
-             <button
-                 type="button"
-                 onClick={confirmarEAtualizarPagamento}
-                 disabled={verificandoPagamento}
-                 className="w-full mb-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm disabled:opacity-50"
-               >
-               {verificandoPagamento
-                     ? 'A verificar pagamento...'
-                     : pagamentoVerificado
-                       ? 'Pagamento confirmado '
-                       : 'Confirmar pagamento e atualizar'}
-             </button>button>
             
             <button
                 type="submit"
                 disabled={processandoVenda || !caixaAberto || safeArr(cart).length === 0 || !pagamentoVerificado}
-                className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-bold text-sm flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
               >
               <CheckCircle2 className="w-4 h-4" />
               {processandoVenda ? 'Registrando Venda...' : 'Finalizar Venda'}
+            </button>button>
             </button>
             </form>
           </div>
