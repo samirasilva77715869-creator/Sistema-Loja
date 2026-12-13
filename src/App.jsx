@@ -2251,13 +2251,13 @@ const handleDevolverVenda = async (venda) => {
             </div>
           </div>
         </div>
-            )})}
-    );
-  }
+                 )})}
+          );
+      }
 
-function BarcodeSvg({ value }) {
-  const svgRef = React.useRef(null);
-      
+      function BarcodeSvg({ value }) {
+          const svgRef = React.useRef(null);
+    
   React.useEffect(() => {
     const code = String(value || '').trim();
     if (!svgRef.current || !code) return;
