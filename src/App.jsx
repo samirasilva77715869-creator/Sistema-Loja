@@ -1644,48 +1644,23 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
     return;
   }
 
-            const janelaQr = window.open('', 'QrCodePix', 'width=420,height=520');
-          if (janelaQr) {
-            janelaQr.document.write(`
-              <html>
-              <body style="font-family:sans-serif;text-align:center;padding:20px;">
-                <h3>PIX - Atelier Pimenta Rosa</h3>
-                ${dadosPix.qr_code_base64 ? `<img src="data:image/png;base64,${dadosPix.qr_code_base64}" style="max-width:260px;height:auto;" />` : ''}
-                <p style="font-size:12px;word-break:break-all;background:#f4f4f4;padding:10px;border-radius:8px;">${dadosPix.qr_code || ''}</p>
-              </body>
-              </html>`);
-          } else {
-            window.alert(`Pix Copia e Cola:\n\n${dadosPix.qr_code}`);
-          }
+  setProcessandoVenda(false);
 
-          const pixId = dadosPix.id || dadosPix.data?.id;
-          if (pixId) {
-            const checarPagamento = setInterval(async () => {
-              try {
-                const resp = await fetch(`/api/consultar-pix?id=${encodeURIComponent(pixId)}`);
-                const statusData = await resp.json();
-
-                if (statusData.paid || statusData.status === 'approved') {
-                  clearInterval(checarPagamento);
-                  if (janelaQr && !janelaQr.closed) {
-                    janelaQr.close();
-                  }
-                  setProcessandoVenda(false);
-                  showToast('Pagamento Pix aprovado! Venda finalizada.', 'success');
-                }
-              } catch (e) {
-                // tenta novamente em 3 segundos
-              }
-            }, 3000);
-          } else {
-            setProcessandoVenda(false);
-          }
-
-          return;
-    }
-    
-    }
-    
+    const janelaQr = window.open('', 'QrCodePix', 'width=420,height=520');
+  if (janelaQr) {
+    janelaQr.document.write(`
+      <html>
+        <body style="font-family:sans-serif;text-align:center;padding:20px;">
+          <h3>PIX — Atelier Pimenta Rosa</h3>
+          ${dadosPix.qr_code_base64 ? `<img src="data:image/png;base64,${dadosPix.qr_code_base64}" style="width:240px;height:240px;" />` : ''}
+          <p style="font-size:12px;word-break:break-all;background:#f4f4f5;padding:10px;border-radius:8px;">${dadosPix.qr_code}</p>
+        </body>
+      </html>
+    `);
+  } else {
+    window.alert(`Pix Copia e Cola:\n\n${dadosPix.qr_code}`);
+  }
+  return;
     }
     
     
@@ -1731,73 +1706,68 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
         (acc, i) => acc + safeNum(i.precoCusto) * safeNum(i.quantidade),
         0
       );
-      const finalizarVendaNoSistema = async (formaPgtoOverride = null) => {
-  const formaPgtoFinal = formaPgtoOverride || formaPagamento;
-  const lucroEstimado = totalVenda - custoTotal;
-  const agoraIso = new Date().toISOString();
+      const lucroEstimado = totalVenda - custoTotal;
+      const agoraIso = new Date().toISOString();
 
-  const vendaPayload = {
-    caixaId: caixaAberto.id,
-    usuarioId: currentOperator.id,
-    usuarioNome: currentOperator.nome,
-    clienteNome: clienteNome.trim() || 'Consumidor Final',
-    clienteDoc: clienteDoc.trim(),
-    itens: cart,
-    subtotal: subtotalCarrinho,
-    desconto: descontoVal,
-    total: totalVenda,
-    custoTotal,
-    lucroEstimado,
-    formaPagamento: formaPgtoFinal,
-    valorRecebido: formaPgtoFinal === 'Dinheiro' ? recebidoVal : totalVenda,
-    troco: trocoVal,
-    origem: 'PDV',
-    status: 'Concluída',
-    dataHora: agoraIso
+      const vendaPayload = {
+        caixaId: caixaAberto.id,
+        usuarioId: currentOperator.id,
+        usuarioNome: currentOperator.nome,
+        clienteNome: clienteNome.trim() || 'Consumidor Final',
+        clienteDoc: clienteDoc.trim(),
+        itens: cart,
+        subtotal: subtotalCarrinho,
+        desconto: descontoVal,
+        total: totalVenda,
+        custoTotal,
+        lucroEstimado,
+        formaPagamento,
+        valorRecebido: formaPagamento === 'Dinheiro' ? recebidoVal : totalVenda,
+        troco: trocoVal,
+        origem: 'PDV',
+        status: 'Concluída',
+        dataHora: agoraIso
+      };
+
+      const vendaDocRef = await addDoc(getPublicCol('vendas'), vendaPayload);
+
+      await addDoc(getPublicCol('movimentacoes_caixa'), {
+        caixaId: caixaAberto.id,
+        tipo: 'Venda',
+        formaPagamento,
+        valor: totalVenda,
+        observacao: `Venda PDV #${vendaDocRef.id.slice(-6).toUpperCase()} - ${vendaPayload.clienteNome}`,
+        usuarioId: currentOperator.id,
+        usuarioNome: currentOperator.nome,
+        dataHora: agoraIso
+      });
+
+      await registrarAuditoria(
+        'Venda Finalizada (PDV)',
+        `Venda #${vendaDocRef.id.slice(-6).toUpperCase()} no valor de ${formatBRL(totalVenda)} (${formaPagamento}).`
+      );
+
+      const vendaCompleta = { id: vendaDocRef.id, ...vendaPayload };
+      showToast(`Venda de ${formatBRL(totalVenda)} finalizada com sucesso!`, 'success');
+
+      setCart([]);
+      setDesconto(0);
+      setValorRecebido('');
+      setClienteNome('');
+      setClienteDoc('');
+
+      if (storeConfig.impressaoAutomatica) {
+        triggerThermalPrint(vendaCompleta);
+      }
+    } catch (err) {
+      onDbError('finalização de venda no PDV', err);
+    } finally {
+      setProcessandoVenda(false);
+    }
   };
 
-  const vendaDocRef = await addDoc(getPublicCol('vendas'), vendaPayload);
-
-  await addDoc(getPublicCol('movimentacoes_caixa'), {
-    caixaId: caixaAberto.id,
-    tipo: 'Venda',
-    formaPagamento: formaPgtoFinal,
-    valor: totalVenda,
-    observacao: `Venda PDV #${vendaDocRef.id.slice(-6).toUpperCase()} - ${vendaPayload.clienteNome}`,
-    usuarioId: currentOperator.id,
-    usuarioNome: currentOperator.nome,
-    dataHora: agoraIso
-  });
-
-  await registrarAuditoria(
-    `Venda finalizada (${formaPgtoFinal})`,
-    `Venda #${vendaDocRef.id.slice(-6).toUpperCase()} no valor de ${formatBRL(totalVenda)} (${formaPgtoFinal}).`
-  );
-
-  const vendaCompleta = { id: vendaDocRef.id, ...vendaPayload };
-  showToast(`Venda de ${formatBRL(totalVenda)} finalizada com sucesso!`, 'success');
-
-  setCart([]);
-  setDesconto(0);
-  setValorRecebido('');
-  setClienteNome('');
-  setClienteDoc('');
-    if (storeConfig.impressaoAutomatica) {
-    triggerThermalPrint(vendaCompleta);
-  }
-};
-
-try {
-  await finalizarVendaNoSistema();
-} catch (err) {
-  onDbError('finalização de venda no PDV', err);
-} finally {
-  setProcessandoVenda(false);
-}
-
-const handleDevolverVenda = async (venda) => {
-  if (!venda || venda.status === 'Devolvida' || venda.status === 'Cancelada') return;
-  
+  const handleDevolverVenda = async (venda) => {
+    if (!venda || venda.status === 'Devolvida' || venda.status === 'Cancelada') return;
     try {
       for (const item of safeArr(venda.itens)) {
         if (!item.variacaoId) continue;
@@ -2247,15 +2217,17 @@ const handleDevolverVenda = async (venda) => {
                     </span>
                   </button>
                 );
+              })}
             </div>
-            </>div>
-              </div>
-                    );
-                }
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+function BarcodeSvg({ value }) {
+  const svgRef = React.useRef(null);
 
-                function BarcodeSvg({ value }) {
-                    const svgRef = React.useRef(null);
-    
   React.useEffect(() => {
     const code = String(value || '').trim();
     if (!svgRef.current || !code) return;
