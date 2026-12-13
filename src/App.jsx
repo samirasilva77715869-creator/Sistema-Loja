@@ -1609,6 +1609,30 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
 
   window.location.href = dados.init_point;
 }
+  const [pagamentoVerificado, setPagamentoVerificado] = React.useState(false);
+  const [verificandoPagamento, setVerificandoPagamento] = React.useState(false);
+
+  const confirmarEAtualizarPagamento = async () => {
+      setVerificandoPagamento(true);
+      try {
+            if (formaPagamento === 'Pix' && pixData?.id) {
+                    const resp = await fetch(`/api/Consultar-pix?id=${encodeURIComponent(pixData.id)}`);
+                    const dados = await resp.json();
+                    const pago = dados?.status === 'approved' || dados?.pago === true;
+                    setPagamentoVerificado(pago);
+                    if (!pago) {
+                              alert('O pagamento Pix ainda não consta como aprovado.');
+                    }
+                    return;
+            }
+            setPagamentoVerificado(true);
+      } catch (err) {
+            console.error(err);
+            alert('Não foi possível atualizar o status do pagamento agora.');
+      } finally {
+            setVerificandoPagamento(false);
+      }
+  };
   
   const handleFinalizarVenda = async (e) => {
     e.preventDefault();
@@ -2151,9 +2175,21 @@ async function iniciarCheckoutMercadoPago({ titulo, preco, quantidade = 1, pedid
                 </div>
               </div>
 
-              <button
+             <button
+                 type="button"
+                 onClick={confirmarEAtualizarPagamento}
+                 disabled={verificandoPagamento}
+                 className="w-full mb-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm disabled:opacity-50"
+               >
+               {verificandoPagamento
+                     ? 'A verificar pagamento...'
+                     : pagamentoVerificado
+                       ? 'Pagamento confirmado '
+                       : 'Confirmar pagamento e atualizar'}
+             </button>
+            </button>
                 type="submit"
-                disabled={processandoVenda || !caixaAberto || safeArr(cart).length === 0}
+                       disabled={processandoVenda || !caixaAberto || safeArr(cart).length === 0 || !pagamentoVerificado}
                 className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
